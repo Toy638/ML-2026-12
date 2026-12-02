@@ -1,0 +1,116 @@
+% Formato estándar USACH (Indicador 15): tamaño carta, letra 10pt, dos columnas, espacio simple, máx. 4 páginas
+\documentclass[10pt, letterpaper, twocolumn]{article}
+
+\usepackage[letterpaper, top=1.8cm, bottom=1.8cm, left=1.6cm, right=1.6cm, columnsep=0.65cm]{geometry}
+\usepackage{setspace}
+\singlespacing
+
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit}
+\usepackage[labelfont=bf, skip=4pt]{caption}
+\usepackage{titlesec}
+\usepackage{polyglossia}
+\setdefaultlanguage{spanish}
+\usepackage{mlmacros}
+\usepackage[hidelinks]{hyperref}
+
+\titlespacing*{\section}{0pt}{8pt plus 2pt minus 2pt}{4pt plus 1pt minus 1pt}
+\titlespacing*{\subsection}{0pt}{6pt plus 2pt minus 1pt}{3pt plus 1pt minus 1pt}
+
+\title{\vspace{-1.0cm}\textbf{\Large Título del Proyecto / Laboratorio de Aprendizaje Automático}}
+\author{
+  Franco Salvo \\
+  Departamento de Ingeniería Informática, Universidad de Santiago de Chile \\
+  \texttt{franco.salvo@usach.cl}
+}
+\date{\today}
+
+\begin{document}
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\figurename}{Figura}
+
+\maketitle
+
+\begin{abstract}
+\noindent
+\textit{[Resumen conciso del problema abordado, metodología implementada, conjuntos de datos evaluados y hallazgo cuantitativo principal]}.
+\end{abstract}
+
+\section{Introducción}
+% Indicadores 1 (contexto), 2 (relevancia e impacto) y 3 (ámbito y alcance) - 10%
+\textit{[Describir el contexto del problema a resolver, justificar su relevancia e impacto práctico, y delimitar con claridad el ámbito y alcance de los experimentos realizados]}.
+
+\begin{figure*}[t]
+\centering
+\resizebox{0.90\textwidth}{!}{%
+\begin{tikzpicture}[
+    node distance=0.8cm,
+    box/.style={rectangle, rounded corners=3pt, draw=black!75, fill=blue!5, thick, minimum height=0.9cm, minimum width=3.2cm, align=center, font=\footnotesize, inner sep=5pt},
+    proc/.style={rectangle, rounded corners=3pt, draw=teal!80!black, fill=teal!8, thick, minimum height=0.9cm, minimum width=3.4cm, align=center, font=\footnotesize, inner sep=5pt},
+    mod/.style={rectangle, rounded corners=3pt, draw=orange!85!black, fill=orange!10, thick, minimum height=0.9cm, minimum width=3.4cm, align=center, font=\footnotesize, inner sep=5pt},
+    eval/.style={rectangle, rounded corners=3pt, draw=purple!80!black, fill=purple!8, thick, minimum height=0.9cm, minimum width=3.2cm, align=center, font=\footnotesize, inner sep=5pt},
+    arr/.style={-{Stealth[length=2.2mm]}, thick, draw=black!75}
+]
+    \node[box] (datos) {\textbf{1. Datos de Entrada}\\Partición train / val / test};
+    \node[proc, right=of datos] (prep) {\textbf{2. Preprocesamiento}\\Limpieza, escalado y vectores};
+    \node[mod, right=of prep] (modelo) {\textbf{3. Entrenamiento}\\Ajuste de hiperparámetros};
+    \node[eval, right=of modelo] (metricas) {\textbf{4. Evaluación}\\Métricas, tiempos y robustez};
+
+    \draw[arr] (datos) -- (prep);
+    \draw[arr] (prep) -- (modelo);
+    \draw[arr] (modelo) -- (metricas);
+\end{tikzpicture}%
+}
+\caption{Diagrama de bloques general del flujo metodológico propuesto.}
+\label{fig:pipeline}
+\end{figure*}
+
+\section{Desarrollo}
+% Indicadores 4 (solución coherente/justificada), 5 (diagrama de bloques) y 6 (hiperparámetros justificados) - 40%
+La Figura~\ref{fig:pipeline} presenta el flujo metodológico implementado~\cite{bishop2006pattern}.
+
+\subsection{Preparación y Partición de Datos}
+\textit{[Justificar la estrategia de partición, preprocesamiento, escalado y tratamiento de desbalance o valores atípicos]}.
+
+\subsection{Diseño Experimental y Selección de Hiperparámetros}
+\textit{[Detallar los modelos evaluados y fundamentar teórica y experimentalmente la elección de sus hiperparámetros]}.
+
+\section{Resultados Experimentales y Discusión}
+% Indicadores 7 (métricas objetivas), 8 (datos y repeticiones completos) y 9 (calidad, tiempo, robustez y recomendaciones) - 40%
+La Tabla~\ref{tab:resultados} sintetiza los resultados obtenidos sobre el conjunto de prueba.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparación cuantitativa de modelos evaluados y tiempo de ejecución.}
+\label{tab:resultados}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Modelo} & \textbf{Métrica 1} & \textbf{Métrica 2} & \textbf{F1-Score} & \textbf{$t$ (s)} \\
+\midrule
+Línea base & -- & -- & -- & -- \\
+Propuesto  & \best{--} & \best{--} & \best{--} & -- \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Análisis de Calidad, Tiempo, Robustez y Recomendaciones}
+\begin{itemize}
+    \item \textbf{Calidad:} \textit{[Analizar desempeño global y por categoría]}.
+    \item \textbf{Tiempo de cómputo:} \textit{[Analizar eficiencia de entrenamiento e inferencia]}.
+    \item \textbf{Robustez y recomendaciones:} \textit{[Analizar estabilidad ante variaciones y formular recomendaciones prácticas]}.
+\end{itemize}
+
+\section{Conclusiones}
+% Indicadores 10 (coherencia), 11 (ventajas/desventajas), 12 (trabajo futuro) y 13 (materia de la asignatura) - 10%
+\textit{[Sintetizar hallazgos vinculándolos con la teoría vista en clases, explicitar ventajas y desventajas de la solución propuesta y plantear líneas concretas de trabajo futuro]}.
+
+\bibliographystyle{ieeetr}
+\bibliography{referencias}
+
+\end{document}

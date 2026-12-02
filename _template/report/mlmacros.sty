@@ -1,0 +1,26 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{mlmacros}[2026/12/02 Macros y paquetes para informes de Machine Learning]
+
+% Paquetes matemáticos y tipográficos
+\RequirePackage{amsmath, amssymb}
+\RequirePackage[normalem]{ulem} % Permite \uline sin alterar \emph{}
+\RequirePackage{siunitx}
+\RequirePackage{subcaption}
+\RequirePackage{flushend}       % Nivela las dos columnas en la última página
+
+% Configuración estándar de unidades y números (respeta enteros y decimales tal como se escriben)
+\sisetup{
+  detect-all
+}
+
+% Macros para resaltar mejores métricas en tablas experimentales
+\newcommand{\best}[1]{\textbf{#1}}
+\newcommand{\second}[1]{\uline{#1}}
+
+% Atajos de notación matemática para Machine Learning
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\vect}[1]{\mathbf{#1}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\inner}[2]{\left\langle #1, #2 \right\rangle}
+
+\endinput
