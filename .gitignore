@@ -36,10 +36,8 @@ conda-meta/
 */.ipynb_checkpoints/*
 
 # Data files (keep .gitkeep in root and subprojects)
-**/data/raw/*
-!**/data/raw/.gitkeep
-**/data/processed/*
-!**/data/processed/.gitkeep
+**/data/*
+!**/data/.gitkeep
 *.csv
 *.parquet
 *.feather
@@ -78,9 +76,17 @@ logs/
 .env.*
 !.env.example
 
-# IDE & OS
+# IDE, OS & LaTeX build artifacts
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.synctex.gz
+*.toc
 

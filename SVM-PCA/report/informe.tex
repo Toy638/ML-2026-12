@@ -1,0 +1,182 @@
+% Formato estricto según enunciado: tamaño carta, 10pt, dos columnas, espacio simple, máx. 4 páginas
+\documentclass[10pt, letterpaper, twocolumn]{article}
+
+\usepackage[letterpaper, top=1.8cm, bottom=1.8cm, left=1.6cm, right=1.6cm, columnsep=0.65cm]{geometry}
+\usepackage{setspace}
+\singlespacing
+
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit}
+\usepackage[font=small, labelfont=bf, skip=4pt]{caption}
+\usepackage{titlesec}
+\usepackage{polyglossia}
+\setdefaultlanguage{spanish}
+\usepackage[hidelinks]{hyperref}
+
+% Nombres de entornos en español (evita conflictos de babel con flechas de TikZ)
+\renewcommand{\abstractname}{Resumen}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\refname}{Referencias}
+
+% Espaciado compacto de títulos para aprovechar el límite de 4 páginas
+\titlespacing*{\section}{0pt}{8pt plus 2pt minus 2pt}{4pt plus 1pt minus 1pt}
+\titlespacing*{\subsection}{0pt}{6pt plus 2pt minus 1pt}{3pt plus 1pt minus 1pt}
+
+\title{\vspace{-1.0cm}\textbf{\Large Clasificación de Neumonía en Radiografías de Tórax mediante Máquinas de Soporte Vectorial: Impacto de PCA y Descriptores Clásicos}}
+\author{
+  Franco Salvo \\
+  \small Departamento de Ingeniería Informática, Universidad de Santiago de Chile \\
+  \small \texttt{franco.salvo@usach.cl}
+}
+\date{\small Diciembre 2026}
+
+\begin{document}
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\figurename}{Figura}
+
+\maketitle
+
+\begin{abstract}
+\noindent
+La detección oportuna de neumonía en radiografías de tórax constituye un desafío clínico relevante debido a la variabilidad anatómica y al desbalance natural de muestras médicas. En este trabajo se evalúa el desempeño de Máquinas de Soporte Vectorial (SVM) sobre el conjunto de datos \textit{Chest X-Ray Images}, contrastando tres estrategias de representación vectorial —píxeles unificados (línea base), Análisis de Componentes Principales (PCA) y descriptores de gradiente orientado (HOG)— combinadas con dos funciones de kernel (RBF y polinomial/lineal). Los resultados se analizan integralmente considerando exactitud global, métricas por clase (\textit{Precision}, \textit{Recall} y \textit{F1-Score}), sensibilidad ante falsos negativos y costo computacional. \textit{[Completar con hallazgo cuantitativo principal al ejecutar los experimentos]}.
+\end{abstract}
+
+\section{Introducción}
+% Indicadores 1, 2 y 3: Contexto, relevancia/impacto, ámbito y alcance (10%)
+La neumonía representa una de las principales causas de morbilidad respiratoria a nivel global, siendo la radiografía de tórax la herramienta diagnóstica de primera línea por su disponibilidad y bajo costo~\cite{kermany2018identifying}. No obstante, la interpretación visual de opacidades pulmonares está sujeta a fatiga clínica y variabilidad interobservador, por lo que los sistemas de apoyo al diagnóstico asistido por computador poseen un alto impacto sanitario, especialmente al minimizar falsos negativos en pacientes con patología activa.
+
+A diferencia de arquitecturas profundas de alto costo computacional, las Máquinas de Soporte Vectorial (SVM)~\cite{cortes1995support} ofrecen garantías teóricas de margen máximo, aunque exigen definir explícitamente un espacio de características adecuado. El alcance de este estudio comprende el diseño, implementación y evaluación comparativa de seis configuraciones experimentales (tres estrategias de vectorización por dos kernels SVM) sobre imágenes clínicas reales de resolución variable y clases desbalanceadas (\texttt{NORMAL} vs. \texttt{PNEUMONIA}).
+
+\begin{figure*}[t]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[
+    node distance=0.6cm and 0.8cm,
+    box/.style={rectangle, rounded corners=3pt, draw=black!75, fill=blue!5, thick, minimum height=0.85cm, align=center, font=\footnotesize, inner sep=5pt},
+    feat/.style={rectangle, rounded corners=3pt, draw=teal!80!black, fill=teal!8, thick, minimum height=0.8cm, minimum width=3.3cm, align=center, font=\footnotesize, inner sep=4pt},
+    svm/.style={rectangle, rounded corners=3pt, draw=orange!85!black, fill=orange!10, thick, minimum height=0.8cm, minimum width=3.1cm, align=center, font=\footnotesize, inner sep=4pt},
+    eval/.style={rectangle, rounded corners=3pt, draw=purple!80!black, fill=purple!8, thick, minimum height=0.85cm, align=center, font=\footnotesize, inner sep=5pt},
+    arr/.style={-{Stealth[length=2.2mm]}, thick, draw=black!75}
+]
+    \node[box] (data) {\textbf{Chest X-Ray}\\(\texttt{NORMAL} / \texttt{PNEUMONIA})\\Resolución variable};
+    \node[box, right=0.7cm of data] (prep) {\textbf{Preparación y Partición}\\Re-partición estratificada\\Grises + Redimensión $H \times W$};
+
+    \node[feat, right=0.8cm of prep, text width=3.2cm] (pca) {\textbf{Exp. 2: Reducción PCA}\\$k$ comp. (varianza acum.)};
+    \node[feat, above=0.28cm of pca, text width=3.2cm] (raw) {\textbf{Exp. 1: Línea Base}\\Vector crudo aplanado};
+    \node[feat, below=0.28cm of pca, text width=3.2cm] (hog) {\textbf{Exp. 3: Textura/Bordes}\\Descriptor HOG + Escalado};
+
+    \node[svm, above right=-0.1cm and 1.0cm of pca, text width=3.0cm] (rbf) {\textbf{SVM Kernel RBF}\\Ajuste $(C, \gamma)$ + pesos};
+    \node[svm, below right=-0.1cm and 1.0cm of pca, text width=3.0cm] (alt) {\textbf{SVM Kernel Alternativo}\\Polinomial / Lineal};
+
+    \node[eval, right=4.9cm of pca] (metrics) {\textbf{Evaluación en Test}\\Matrices de confusión\\Acc, Prec, Rec, F1 y Tiempo};
+
+    \draw[arr] (data) -- (prep);
+    \draw[arr] (prep.east) -- ++(0.35,0) |- (raw.west);
+    \draw[arr] (prep.east) -- (pca.west);
+    \draw[arr] (prep.east) -- ++(0.35,0) |- (hog.west);
+
+    \foreach \f in {raw, pca, hog} {
+        \draw[arr] (\f.east) -- (rbf.west);
+        \draw[arr] (\f.east) -- (alt.west);
+    }
+
+    \draw[arr] (rbf.east) -- ++(0.35,0) |- ([yshift=2mm]metrics.west);
+    \draw[arr] (alt.east) -- ++(0.35,0) |- ([yshift=-2mm]metrics.west);
+\end{tikzpicture}%
+}
+\caption{Diagrama de bloques del flujo experimental propuesto: preparación de muestras desbalanceadas, tres esquemas de extracción de características y evaluación cruzada con dos kernels SVM (6 modelos en total).}
+\label{fig:pipeline}
+\end{figure*}
+
+\section{Desarrollo}
+% Indicadores 4, 5 y 6: Diseño coherente, diagrama de bloques, justificación de hiperparámetros (40%)
+La Figura~\ref{fig:pipeline} sintetiza la arquitectura metodológica implementada.
+
+\subsection{Partición de Datos y Manejo del Desbalance}
+El conjunto \textit{Chest X-Ray Images}~\cite{kermany2018identifying} presenta dos particularidades críticas: (i) una marcada asimetría hacia la clase \texttt{PNEUMONIA} ($\approx 74\%$ en entrenamiento) y (ii) una carpeta \texttt{val} original compuesta por apenas 16 imágenes (8 por categoría), tamaño insuficiente para estimar hiperparámetros con baja varianza. Por ello, se integraron las muestras de \texttt{train} y \texttt{val} empleando validación cruzada estratificada sobre entrenamiento y ponderación inversamente proporcional a la frecuencia de clase (\texttt{class\_weight='balanced'}), reservando intacta la partición \texttt{test} ($n=624$) para evaluación final sin fuga de información. Todas las radiografías se convirtieron a escala de grises de intensidad normalizada y se redimensionaron uniformemente a $128 \times 128$ píxeles.
+
+\subsection{Estrategias de Generación de Vectores}
+\begin{enumerate}
+    \item \textbf{Píxeles unificados (Línea base):} Cada imagen redimensionada se aplana directamente en $\mathbb{R}^{d}$ ($d = 16\,384$) y se estandariza ($\mu=0, \sigma=1$) ajustando parámetros exclusivamente sobre entrenamiento~\cite{hsu2003practical}.
+    \item \textbf{Reducción mediante PCA:} Para mitigar colinealidad espacial y maldición de la dimensionalidad, se proyectan los vectores estandarizados sobre los primeros $k$ autovectores de la matriz de covarianza~\cite{jolliffe2016principal}, eligiendo $k$ en el codo de la curva de varianza explicada acumulada.
+    \item \textbf{Descriptores clásicos (HOG):} Se calculan histogramas de gradientes orientados en celdas locales normalizadas por bloques~\cite{dalal2005histograms}, capturando contornos costales, silueta cardiaca e infiltrados alveolares con mayor invarianza a variaciones globales de exposición radiográfica.
+\end{enumerate}
+
+\subsection{Modelos SVM y Justificación de Hiperparámetros}
+Siguiendo las recomendaciones de Hsu et al.~\cite{hsu2003practical}, se entrenaron dos familias de clasificadores SVM de margen blando:
+\begin{itemize}
+    \item \textbf{Kernel RBF:} $K(\mathbf{x}, \mathbf{x}') = \exp(-\gamma \|\mathbf{x}-\mathbf{x}'\|^2)$, capaz de inducir fronteras no lineales suaves en espacios de dimensión infinita. Se exploró una grilla logarítmica en $C$ (penalización de holguras) y $\gamma$ (radio de influencia local).
+    \item \textbf{Kernel distinto a RBF:} Se seleccionó el kernel polinomial $K(\mathbf{x}, \mathbf{x}') = (\gamma \langle \mathbf{x}, \mathbf{x}' \rangle + r)^d$ \textit{[o lineal; ajustar según elección experimental]}, permitiendo modelar interacciones explícitas de orden $d$ entre regiones torácicas sin sobreajustar ruido local de alta frecuencia.
+\end{itemize}
+
+\section{Resultados Experimentales y Discusión}
+% Indicadores 7, 8 y 9: Tablas/gráficos completos, análisis de calidad, tiempo y robustez, recomendaciones (40%)
+
+\subsection{Selección de Dimensionalidad en PCA}
+% Al exportar desde el notebook, descomentar \includegraphics:
+% \begin{figure}[h]
+%   \centering
+%   \includegraphics[width=0.95\columnwidth]{figures/pca_variance.pdf}
+%   \caption{Varianza explicada acumulada en función del número de componentes principales ($k$).}
+%   \label{fig:pca}
+% \end{figure}
+\textit{[Describir aquí la curva de varianza explicada acumulada exportada desde el notebook en \texttt{figures/pca\_variance.pdf} y justificar el umbral elegido, p. ej., $90\%$--$95\%$ de varianza retenida reduciendo de $16\,384$ a $k$ dimensiones]}.
+
+\subsection{Desempeño Comparativo y Matrices de Confusión}
+La Tabla~\ref{tab:resultados} resume las métricas en el conjunto de prueba junto con los tiempos de entrenamiento para las seis configuraciones evaluadas.
+
+\begin{table}[htbp]
+\centering
+\caption{Desempeño en conjunto de prueba (\texttt{test}) por representación y kernel SVM.}
+\label{tab:resultados}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llcccccccc}
+\toprule
+\multirow{2}{*}{\textbf{Vector}} & \multirow{2}{*}{\textbf{Kernel}} & \multirow{2}{*}{\textbf{Acc.}} & \multicolumn{3}{c}{\textbf{NORMAL}} & \multicolumn{3}{c}{\textbf{PNEUMONIA}} & \multirow{2}{*}{\textbf{$t$ (s)}} \\
+\cmidrule(lr){4-6} \cmidrule(lr){7-9}
+ &  &  & Prec & Rec & F1 & Prec & Rec & F1 & \\
+\midrule
+Crudo & RBF   & -- & -- & -- & -- & -- & -- & -- & -- \\
+Crudo & Polin.& -- & -- & -- & -- & -- & -- & -- & -- \\
+PCA   & RBF   & -- & -- & -- & -- & -- & -- & -- & -- \\
+PCA   & Polin.& -- & -- & -- & -- & -- & -- & -- & -- \\
+HOG   & RBF   & -- & -- & -- & -- & -- & -- & -- & -- \\
+HOG   & Polin.& -- & -- & -- & -- & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+% Espacio para figura unificada con las 6 matrices de confusión:
+% \begin{figure*}[t]
+%   \centering
+%   \includegraphics[width=0.95\textwidth]{figures/confusion_matrices.pdf}
+%   \caption{Matrices de confusión sobre el conjunto de prueba para los seis modelos evaluados.}
+%   \label{fig:cm}
+% \end{figure*}
+
+\subsection{Análisis de Calidad, Tiempo, Robustez y Recomendaciones}
+\begin{itemize}
+    \item \textbf{Calidad y trade-off clínico:} \textit{[Analizar falsos positivos vs. falsos negativos en las matrices de confusión: en tamizaje médico un alto \textit{Recall} en \texttt{PNEUMONIA} suele acompañarse de menor especificidad en \texttt{NORMAL}]}.
+    \item \textbf{Eficiencia temporal:} \textit{[Contrastación empírica del tiempo de cómputo $O(n^2 d)$ en vectores crudos frente a la aceleración obtenida con PCA y HOG]}.
+    \item \textbf{Recomendaciones prácticas:} \textit{[Formular recomendaciones concretas sobre preprocesamiento, calibración del umbral de decisión y elección del descriptor según recursos disponibles]}.
+\end{itemize}
+
+\section{Conclusiones}
+% Indicadores 10, 11, 12 y 13: Coherencia, ventajas/desventajas, trabajo futuro y conexión con la asignatura (10%)
+Este estudio demostró empíricamente cómo la representación del espacio de entrada condiciona tanto la capacidad de generalización como el costo computacional del clasificador de margen máximo. Entre las principales \textbf{ventajas} del enfoque basado en PCA y HOG junto a SVM destaca su interpretabilidad matemática, menor requerimiento de hardware frente a redes profundas y control explícito de la complejidad mediante la regularización $C$ y el truco del kernel. Como \textbf{desventaja}, las representaciones globales son sensibles a artefactos externos (marcas radiológicas, cables clínicos y variaciones posturales).
+
+Como \textbf{trabajo futuro}, se propone evaluar segmentación previa de campos pulmonares para aislar la región de interés, incorporar descriptores multiescala adicionales (como LBP o filtros de Gabor) y calibrar probabilidades posteriores mediante escalamiento de Platt para ajustar el punto de operación a criterios de sensibilidad clínica.
+
+\small
+\bibliographystyle{ieeetr}
+\bibliography{referencias}
+
+\end{document}
+

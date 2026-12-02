@@ -1,25 +1,19 @@
 # ML-2026-12
 
-Repositorio de proyectos, experimentos y modelos de Machine Learning.
+Repositorio de proyectos, experimentos e informes técnicos de Machine Learning.
 
-## Estructura por subproyecto (ej. `SVM-PCA/`)
+## Proyectos
+
+| Proyecto | Descripción | Entregables |
+| :--- | :--- | :--- |
+| [SVM-PCA](./SVM-PCA/) | Clasificación de neumonía en radiografías de tórax (*Chest X-Ray*) comparando representaciones (Píxeles crudos, PCA, HOG) y kernels SVM (RBF vs. alternativo). | [Notebook](./SVM-PCA/notebooks/chest_xray_svm.ipynb) · [Informe PDF](./SVM-PCA/report/informe.pdf) |
+
+## Estructura estándar por proyecto
 
 ```text
-├── <proyecto>/
-│   ├── data/
-│   │   ├── raw/          # Datos originales e inmutables (ignorados por Git)
-│   │   └── processed/    # Datos limpios y transformados listos para modelado (ignorados por Git)
-│   ├── models/           # Modelos entrenados, pesos y checkpoints (ignorados por Git)
-│   ├── notebooks/        # Jupyter notebooks de exploración y experimentación
-│   └── src/              # Código fuente reutilizable (preprocesamiento, entrenamiento, evaluación)
-├── .gitignore            # Reglas de exclusión para Python, datos y artefactos de ML
-└── README.md             # Documentación general del repositorio
-```
-
-## Configuración recomendada
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install --upgrade pip
+<proyecto>/
+├── data/                        # Datasets locales (ignorados en Git)
+├── notebooks/                   # Notebooks reproducibles y autocontenidos
+├── report/                      # Informe técnico en LaTeX (figuras, .tex, .bib, .pdf)
+└── README.md                    # Resumen ejecutivo de métodos y resultados
 ```
