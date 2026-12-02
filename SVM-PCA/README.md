@@ -31,15 +31,11 @@ SVM-PCA/
 
 ## Ejecución y Compilación del Informe
 
-### 1. Datos
-Descarga el dataset [Chest X-Ray Images (Pneumonia)](https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia) y descomprímelo dentro de `SVM-PCA/data/chest_xray/` conservando las subcarpetas `train/`, `val/` y `test/`.
-
-### 2. Entorno Python
+### 1. Entorno Python y Datos
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install numpy pandas matplotlib seaborn scikit-learn scikit-image jupyter
+source ../.venv/bin/activate
 ```
+El notebook descarga automáticamente el dataset [Chest X-Ray Images (Pneumonia)](https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia) mediante `kagglehub` si no se encuentra en `SVM-PCA/data/chest_xray/`.
 
 ### 3. Compilar el informe LaTeX
 El proyecto utiliza `tectonic` para compilar `informe.tex` y `referencias.bib` directamente a `informe.pdf`:
