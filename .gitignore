@@ -35,11 +35,11 @@ conda-meta/
 .ipynb_checkpoints
 */.ipynb_checkpoints/*
 
-# Data files (keep .gitkeep)
-data/raw/*
-!data/raw/.gitkeep
-data/processed/*
-!data/processed/.gitkeep
+# Data files (keep .gitkeep in root and subprojects)
+**/data/raw/*
+!**/data/raw/.gitkeep
+**/data/processed/*
+!**/data/processed/.gitkeep
 *.csv
 *.parquet
 *.feather
@@ -52,9 +52,9 @@ data/processed/*
 *.sqlite
 *.db
 
-# Machine Learning models & checkpoints (keep .gitkeep)
-models/*
-!models/.gitkeep
+# Machine Learning models & checkpoints (keep .gitkeep in root and subprojects)
+**/models/*
+!**/models/.gitkeep
 *.pt
 *.pth
 *.onnx
@@ -83,3 +83,4 @@ logs/
 .idea/
 .DS_Store
 Thumbs.db
+
